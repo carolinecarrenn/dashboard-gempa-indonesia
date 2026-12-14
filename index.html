@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Gempa Bumi Indonesia (BMKG 2008–2026)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+</head>
+<body>
+  <!-- Bar atas yang menempel saat di-scroll: judul singkat + filter -->
+  <nav class="topbar">
+    <span class="topbar-title">Gempa Bumi Indonesia</span>
+    <label class="filter">
+      <span>Tahun</span>
+      <select id="yearFilter">
+        <option value="all">Semua tahun</option>
+      </select>
+    </label>
+  </nav>
+
+  <header class="hero reveal">
+    <p class="eyebrow">Visualisasi Data · Katalog Gempa BMKG · <span id="heroPeriod">2008–2026</span></p>
+    <h1 id="headline">Indonesia mencatat rata-rata 22 gempa setiap hari</h1>
+    <p class="lede" id="lede">
+      Dashboard ini merangkum seluruh gempa yang tercatat BMKG di wilayah Indonesia dan sekitarnya.
+      Sebagian besar terlalu kecil untuk dirasakan, tetapi polanya memperlihatkan di mana dan seberapa dalam
+      lempeng bumi paling aktif bergerak.
+    </p>
+  </header>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="kpi reveal">
+        <span class="kpi-label">Gempa tercatat</span>
+        <span class="kpi-value" id="kpiTotal" data-decimals="0">0</span>
+        <span class="kpi-sub" id="kpiTotalSub">&nbsp;</span>
+      </div>
+      <div class="kpi reveal">
+        <span class="kpi-label">Magnitudo terbesar</span>
+        <span class="kpi-value"><small>M</small> <span id="kpiMax" data-decimals="1">0</span></span>
+        <span class="kpi-sub" id="kpiMaxSub">&nbsp;</span>
+      </div>
+      <div class="kpi reveal">
+        <span class="kpi-label">Rata-rata magnitudo</span>
+        <span class="kpi-value" id="kpiAvgMag" data-decimals="1">0</span>
+        <span class="kpi-sub">skala campuran (MLv, M, mb, Mw)</span>
+      </div>
+      <div class="kpi reveal">
+        <span class="kpi-label">Rata-rata kedalaman</span>
+        <span class="kpi-value"><span id="kpiAvgDepth" data-decimals="0">0</span> <small>km</small></span>
+        <span class="kpi-sub" id="kpiShallow">&nbsp;</span>
+      </div>
+    </section>
+
+    <!-- PETA -->
+    <article class="card feature reveal">
+      <p class="section-label">Peta sebaran · gempa M ≥ 5</p>
+      <h2>Gempa besar membentuk busur di sepanjang zona tumbukan lempeng</h2>
+      <p class="card-desc">
+        Setiap titik adalah episenter gempa M ≥ 5. Ukuran titik menunjukkan magnitudo, warnanya menunjukkan kedalaman.
+        Klik legenda untuk menyembunyikan atau menampilkan kelas kedalaman.
+      </p>
+      <div class="chart-box map"><canvas id="mapChart"></canvas></div>
+    </article>
+
+    <!-- TREN -->
+    <article class="card reveal">
+      <p class="section-label">Tren tahunan</p>
+      <h2 id="lineTitle">Gempa yang tercatat naik hampir enam kali lipat</h2>
+      <p class="card-desc">
+        Jumlah gempa tercatat per tahun. Garis putus-putus menandai tahun yang datanya tidak setahun penuh.
+        Kenaikan ini sebagian karena jaringan sensor BMKG bertambah, bukan semata karena gempa makin sering.
+      </p>
+      <div class="chart-box"><canvas id="lineChart"></canvas></div>
+    </article>
+
+    <div class="grid">
+      <article class="card reveal">
+        <p class="section-label">Kedalaman</p>
+        <h2 id="depthTitle">–</h2>
+        <p class="card-desc">Jumlah gempa per kelas kedalaman hiposenter.</p>
+        <div class="chart-box"><canvas id="depthChart"></canvas></div>
+      </article>
+
+      <article class="card reveal">
+        <p class="section-label">Magnitudo</p>
+        <h2 id="pieTitle">–</h2>
+        <p class="card-desc">Proporsi gempa per kategori magnitudo.</p>
+        <div class="chart-box"><canvas id="pieChart"></canvas></div>
+      </article>
+
+      <article class="card reveal">
+        <p class="section-label">Wilayah</p>
+        <h2 id="regionTitle">–</h2>
+        <p class="card-desc">10 wilayah dengan gempa terbanyak (nama wilayah sesuai katalog BMKG).</p>
+        <div class="chart-box tall"><canvas id="regionChart"></canvas></div>
+      </article>
+
+      <article class="card reveal">
+        <p class="section-label">Musiman</p>
+        <h2 id="monthTitle">–</h2>
+        <p class="card-desc" id="monthDesc">Jumlah gempa per bulan.</p>
+        <div class="chart-box tall"><canvas id="monthChart"></canvas></div>
+      </article>
+    </div>
+
+    <section class="about reveal">
+      <h2>Tentang data</h2>
+      <div class="about-grid">
+        <div>
+          <h3>Sumber</h3>
+          <ul>
+            <li>
+              <strong>Earthquakes in Indonesia</strong> (katalog gempa BMKG, dihimpun oleh Agapitus Keyka Vigiliant, CC BY 4.0)<br />
+              <a href="https://www.kaggle.com/datasets/kekavigi/earthquakes-in-indonesia" target="_blank" rel="noopener">https://www.kaggle.com/datasets/kekavigi/earthquakes-in-indonesia</a>
+            </li>
+            <li>
+              <strong>Data asli: BMKG Repository Gempa</strong><br />
+              <a href="https://repogempa.bmkg.go.id/" target="_blank" rel="noopener">https://repogempa.bmkg.go.id/</a>
+            </li>
+            <li>
+              <strong>Garis pantai peta: Natural Earth 1:50m Land</strong> (public domain)<br />
+              <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">https://www.naturalearthdata.com/</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Catatan</h3>
+          <ul>
+            <li>Data difilter ke lintang −11° s/d 6° dan bujur 94° s/d 142°. Area ini juga mencakup sebagian Filipina, Malaysia, Timor Leste, dan Papua Nugini.</li>
+            <li>Tahun 2008 hanya berisi November–Desember, 2026 baru sampai pertengahan Juli, dan beberapa hari tidak berisi data karena gagal diambil dari server.</li>
+            <li>Magnitudo berasal dari beberapa skala, sehingga kategori magnitudo bersifat perkiraan. Data bersifat sementara dan bisa direvisi BMKG.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Dibuat dengan HTML, CSS, JavaScript &amp; Chart.js · Sumber data: BMKG via Kaggle (kekavigi)
+  </footer>
+
+  <script src="data/gempa_data.js"></script>
+  <script src="data/peta_daratan.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
